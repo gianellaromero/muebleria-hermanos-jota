@@ -16,6 +16,8 @@ import EditarProducto from "./pages/EditarProducto";
 import Perfil from "./pages/Perfil";
 import MisPedidos from "./pages/MisPedidos";
 import "./App.css";
+import Login from "./pages/Login";
+import Registro from "./pages/Registro";
 
 function AppContent() {
   const navigate = useNavigate();
@@ -128,6 +130,9 @@ function AppContent() {
               </ProtectedRoute>
             }
           />
+           {/* Rutas publicas de autenticacion */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/registro" element={<Registro />} />
 
           {/* Ruta comodín (404) - SIEMPRE va al final */}
           <Route path="*" element={<NotFoundPage />} />

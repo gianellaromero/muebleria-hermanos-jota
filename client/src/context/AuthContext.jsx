@@ -1,34 +1,86 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 
-// Contexto de autenticación. Lo que expone useAuth() ya es la forma acordada
-// (lo usan ProtectedRoute, Perfil y MisPedidos), así que se puede completar
-// por dentro sin cambiar nada de esas páginas:
-//   usuario          -> { id, nombre, email } o null si no hay sesión
+// Contexto de autenticacion. Lo que expone useAuth() ya es la forma acordada
+// (lo usan ProtectedRoute, Perfil y MisPedidos), asi que se puede completar
+// por dentro sin cambiar nada de esas paginas:
+//   usuario          -> { id, nombre, email } o null si no hay sesion
 //   token            -> JWT que devuelve el backend, o null
 //   estaAutenticado  -> true si hay usuario y token
-//   cargando         -> true mientras se recupera la sesión guardada
-//   login / logout   -> iniciar y cerrar sesión
+//   cargando         -> true mientras se recupera la sesion guardada
+//   login / logout   -> iniciar y cerrar sesion
 export const AuthContext = createContext(null);
+
+// URL del backend (ajustar el puerto si el de ustedes es otro)
+const API_URL = "http://localhost:3001/api";
 
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
   const [token, setToken] = useState(null);
-  const [cargando] = useState(false);
+  const [cargando, setCargando] = useState(true); //  Ahora empieza en true
 
-  // PENDIENTE (Integrante 3): al cargar la app, recuperar el token y el usuario
-  // de localStorage. Mientras tanto "cargando" tiene que estar en true, así
-  // ProtectedRoute no manda a /login a alguien que ya tenía sesión.
+  
+  useEffect(() => {
+    const tokenGuardado = localStorage.getItem("token");
+    const usuarioGuardado = localStorage.getItem("usuario");
 
-  // PENDIENTE (Integrante 3): llamar a POST /api/auth/login, guardar el token
-  // y el usuario en localStorage y en el estado (setToken / setUsuario).
-  async function login() {
-    throw new Error('El login todavía no está implementado');
+    if (tokenGuardado && usuarioGuardado) {
+      try {
+        setToken(tokenGuardado);
+        setUsuario(JSON.parse(usuarioGuardado));
+      } catch {
+        // Si el JSON esta roto, limpiamos todo
+        localStorage.removeItem("token");
+        localStorage.removeItem("usuario");
+      }
+    }
+    setCargando(false);
+  }, []);
+
+  
+  async function login(email, password) {
+    const response = await fetch(`${API_URL}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.mensaje || "Credenciales incorrectas");
+    }
+
+    // Guardamos en el estado Y en localStorage (persiste al recargar)
+    setToken(data.token);
+    setUsuario(data.usuario);
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("usuario", JSON.stringify(data.usuario));
+
+    return data;
   }
 
-  // PENDIENTE (Integrante 3): borrar también el token de localStorage
+  // funcion de registro 
+  async function registro(nombre, email, password) {
+    const response = await fetch(`${API_URL}/auth/registro`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nombre, email, password }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.mensaje || "No se pudo registrar");
+    }
+
+    return data;
+  }
+
   function logout() {
     setUsuario(null);
     setToken(null);
+    localStorage.removeItem("token");
+    localStorage.removeItem("usuario");
   }
 
   const valor = {
@@ -37,6 +89,7 @@ export function AuthProvider({ children }) {
     estaAutenticado: Boolean(usuario && token),
     cargando,
     login,
+    registro, // Agregada al value para que las paginas la usen
     logout,
   };
 
