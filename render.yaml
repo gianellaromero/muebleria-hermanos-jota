@@ -17,3 +17,6 @@ services:
       # URL del frontend en Vercel (sin "/" al final). Si son varias, separarlas con coma.
       - key: FRONTEND_URL
         sync: false
+      # Clave para firmar los JWT del login. Render la genera sola al crear el Blueprint.
+      - key: JWT_SECRET
+        generateValue: true
