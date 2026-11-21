@@ -1,7 +1,18 @@
 import { formatPrice } from '../utils/formatPrice';
 import { imagenProducto } from '../utils/imagenProducto';
 
-export default function Cart({ items, onSumar, onRestar, onQuitar, onVaciar, onSeguirComprando }) {
+export default function Cart({
+  items,
+  onSumar,
+  onRestar,
+  onQuitar,
+  onVaciar,
+  onSeguirComprando,
+  onFinalizarCompra,
+  enviando = false,
+  errorCompra = '',
+  necesitaLogin = false,
+}) {
   const total = items.reduce((suma, item) => suma + item.precio * item.cantidad, 0);
 
   return (
@@ -52,15 +63,24 @@ export default function Cart({ items, onSumar, onRestar, onQuitar, onVaciar, onS
             </article>
           ))}
 
+          {errorCompra && <p className="mensaje-error" role="alert">{errorCompra}</p>}
+
           <div className="resumen-carrito">
             <p className="precio"><strong>Total:</strong> {formatPrice(total)}</p>
             <button
               type="button"
-              className="boton"
+              className="boton boton-secundario"
+              disabled={enviando}
               onClick={() => window.confirm('¿Querés vaciar el carrito?') && onVaciar()}
             >
               Vaciar carrito
             </button>
+            <button type="button" className="boton" disabled={enviando} onClick={onFinalizarCompra}>
+              {enviando ? 'Procesando pedido...' : 'Finalizar compra'}
+            </button>
+            {necesitaLogin && (
+              <p className="aviso-login">Para finalizar la compra vas a tener que iniciar sesión.</p>
+            )}
           </div>
         </div>
       )}
