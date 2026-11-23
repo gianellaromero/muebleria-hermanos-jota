@@ -803,3 +803,43 @@ button.boton-volver {
   background: #e74c3c;
   color: white;
 }
+
+/* Estilos para los botones del resumen del carrito */
+.botones-carrito {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.boton-principal {
+  background-color: var(--naranja, #e67e22);
+  color: white;
+  border: none;
+  padding: 0.8rem 1.5rem;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.boton-principal:hover {
+  background-color: #d35400;
+}
+
+.boton-secundario {
+  background-color: transparent;
+  color: #e74c3c;
+  border: 1px solid #e74c3c;
+  padding: 0.8rem 1.5rem;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.boton-secundario:hover {
+  background-color: #e74c3c;
+  color: white;
+}
