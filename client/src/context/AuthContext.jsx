@@ -11,7 +11,7 @@ import { createContext, useContext, useState, useEffect } from 'react';
 export const AuthContext = createContext(null);
 
 // URL del backend (ajustar el puerto si el de ustedes es otro)
-const API_URL = "http://localhost:3001/api";
+const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3001/api";
 
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
