@@ -1,7 +1,15 @@
 import { formatPrice } from '../utils/formatPrice';
 import { imagenProducto } from '../utils/imagenProducto';
 
-export default function Cart({ items, onSumar, onRestar, onQuitar, onVaciar, onSeguirComprando }) {
+export default function Cart({ 
+  items, 
+  onSumar, 
+  onRestar, 
+  onQuitar, 
+  onVaciar, 
+  onSeguirComprando, 
+  onFinalizarCompra 
+}) {
   const total = items.reduce((suma, item) => suma + item.precio * item.cantidad, 0);
 
   return (
@@ -54,13 +62,25 @@ export default function Cart({ items, onSumar, onRestar, onQuitar, onVaciar, onS
 
           <div className="resumen-carrito">
             <p className="precio"><strong>Total:</strong> {formatPrice(total)}</p>
-            <button
-              type="button"
-              className="boton"
-              onClick={() => window.confirm('¿Querés vaciar el carrito?') && onVaciar()}
-            >
-              Vaciar carrito
-            </button>
+            
+            {/* ⭐ CONTENEDOR DE BOTONES FINALES ⭐ */}
+            <div className="botones-carrito">
+              <button
+                type="button"
+                className="boton-secundario"
+                onClick={() => window.confirm('¿Querés vaciar el carrito?') && onVaciar()}
+              >
+                Vaciar carrito
+              </button>
+              
+              <button
+                type="button"
+                className="boton-principal"
+                onClick={onFinalizarCompra}
+              >
+                Finalizar compra
+              </button>
+            </div>
           </div>
         </div>
       )}
