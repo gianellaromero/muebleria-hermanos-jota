@@ -1269,3 +1269,148 @@ button.boton-volver {
     .tarjeta-carrusel { flex-basis:260px; }
     .formulario-contacto { padding:2.5rem; }
 }
+
+/* ===== Botones y tarjetas unificados =====
+   Todos los botones redondeados y con la misma paleta: el principal en
+   terracota, el secundario con borde marrón suave (antes había dos
+   .boton-secundario distintos y el del carrito, rojo, pisaba al del catálogo). */
+
+.boton,
+.boton-principal,
+.boton-secundario,
+.boton-peligro {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.4rem;
+    padding:.75rem 1.4rem;
+    border:0;
+    border-radius:999px;
+    font:bold .95rem Arial,sans-serif;
+    text-decoration:none;
+    cursor:pointer;
+    transition:background .25s ease,color .25s ease,box-shadow .25s ease,transform .25s ease;
+}
+
+.boton,
+.boton-principal {
+    background:var(--naranja);
+    color:var(--blanco);
+    box-shadow:0 2px 8px rgba(200,107,60,.22);
+}
+
+.boton:hover,
+.boton:focus-visible,
+.boton-principal:hover,
+.boton-principal:focus-visible {
+    background:#a9542c;
+    color:var(--blanco);
+    transform:translateY(-1px);
+    box-shadow:0 6px 14px rgba(169,84,44,.25);
+}
+
+.boton:focus,
+.boton-principal:focus { outline:none; }
+
+.boton.boton-secundario,
+.boton-secundario {
+    background:transparent;
+    color:var(--marron);
+    border:0;
+    box-shadow:inset 0 0 0 1.5px #c9ad97;
+}
+
+.boton.boton-secundario:hover,
+.boton.boton-secundario:focus-visible,
+.boton-secundario:hover,
+.boton-secundario:focus-visible {
+    background:#f3e7dc;
+    color:var(--marron);
+    box-shadow:inset 0 0 0 1.5px var(--marron-claro);
+    transform:translateY(-1px);
+}
+
+.boton.boton-peligro,
+.boton-peligro {
+    background:transparent;
+    color:#8a2f22;
+    box-shadow:inset 0 0 0 1.5px #d9a79e;
+}
+
+.boton.boton-peligro:hover,
+.boton.boton-peligro:focus-visible,
+.boton-peligro:hover,
+.boton-peligro:focus-visible {
+    background:#fbe9e6;
+    color:#8a2f22;
+    box-shadow:inset 0 0 0 1.5px #8a2f22;
+}
+
+.boton:disabled,
+.boton-principal:disabled,
+.boton-secundario:disabled,
+.boton-peligro:disabled {
+    opacity:.55;
+    transform:none;
+    box-shadow:none;
+}
+
+.formulario-contacto .boton { border-radius:999px; }
+
+/* --- Tarjeta de producto del catálogo --- */
+.tarjeta-mueble {
+    display:flex;
+    flex-direction:column;
+    border:0;
+    border-radius:16px;
+    box-shadow:0 4px 18px rgba(86,53,34,.08);
+}
+
+.tarjeta-mueble:hover {
+    transform:translateY(-4px);
+    box-shadow:0 14px 30px rgba(86,53,34,.14);
+}
+
+.tarjeta-mueble figure {
+    position:relative;
+    background:#faf6f0;
+}
+
+.tarjeta-mueble:hover img { transform:scale(1.03); }
+
+/* La categoría pasa a ser una etiqueta sobre la foto */
+.tarjeta-mueble figcaption {
+    position:absolute;
+    top:.8rem;
+    left:.8rem;
+    padding:.3rem .7rem;
+    border-radius:999px;
+    background:rgba(255,255,255,.92);
+    color:var(--naranja);
+    font:bold .68rem Arial,sans-serif;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+}
+
+/* El contenido ocupa el alto que sobra, así los botones quedan
+   alineados abajo aunque los nombres tengan distinto largo */
+.contenido-tarjeta {
+    display:flex;
+    flex:1;
+    flex-direction:column;
+    padding:1.2rem 1.25rem 1.35rem;
+}
+
+.contenido-tarjeta h2,
+.contenido-tarjeta h3 { font-size:1.3rem; }
+
+.contenido-tarjeta .precio {
+    margin:.2rem 0 1rem;
+    color:var(--marron);
+    font:bold 1.1rem Arial,sans-serif;
+}
+
+.tarjeta-mueble .acciones {
+    margin-top:auto;
+    gap:.6rem;
+}
