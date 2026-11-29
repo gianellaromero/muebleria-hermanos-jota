@@ -920,3 +920,9 @@ button.boton-volver {
   background-color: #e74c3c;
   color: white;
 }
+
+/* Productos sin stock: el botón de agregar queda deshabilitado */
+.boton:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}

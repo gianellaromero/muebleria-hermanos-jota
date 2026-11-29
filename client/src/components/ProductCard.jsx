@@ -38,9 +38,16 @@ export default function ProductCard({ producto, onVerDetalle, onAgregarAlCarrito
         <p className="precio">{formatPrice(producto.precio)}</p>
         <div className="acciones">
           <button className="boton" type="button" onClick={() => onVerDetalle(producto)}>Ver detalle</button>
-          <button className="boton boton-secundario" type="button" onClick={handleAgregar}>
-            {agregado ? '✓ Agregado' : 'Agregar al carrito'}
-          </button>
+          {/* Misma regla que CartContext: sin stock no se puede agregar */}
+          {producto.stock < 1 ? (
+            <button className="boton boton-secundario" type="button" disabled>
+              Sin stock
+            </button>
+          ) : (
+            <button className="boton boton-secundario" type="button" onClick={handleAgregar}>
+              {agregado ? '✓ Agregado' : 'Agregar al carrito'}
+            </button>
+          )}
         </div>
       </div>
     </article>

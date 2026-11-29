@@ -11,7 +11,8 @@ async function migrarProductos() {
     nombre: producto.nombre,
     descripcion: producto.descripcionLarga,
     precio: producto.precio,
-    stock: 0,
+    // Con stock 0 no se podrían agregar al carrito ni comprar
+    stock: 10,
     imagenUrl: producto.imagen,
     categoria: producto.categoria
   }));

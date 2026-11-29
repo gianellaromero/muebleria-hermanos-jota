@@ -114,9 +114,16 @@ export default function ProductDetail({ id, onAgregarAlCarrito, onVolver, onElim
             <strong>Precio:</strong> {formatPrice(producto.precio)}
           </p>
 
-          <button className="boton" type="button" onClick={handleAgregar}>
-            Añadir al Carrito
-          </button>
+          {/* Misma regla que CartContext: sin stock no se puede agregar */}
+          {producto.stock < 1 ? (
+            <button className="boton" type="button" disabled>
+              Sin stock
+            </button>
+          ) : (
+            <button className="boton" type="button" onClick={handleAgregar}>
+              Añadir al Carrito
+            </button>
+          )}
 
           {agregado && (
             <p className="mensaje-exito" role="status">

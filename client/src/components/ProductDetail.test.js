@@ -67,3 +67,11 @@ test('no elimina nada si se cancela la confirmación', async () => {
   expect(global.fetch).toHaveBeenCalledTimes(1);
   expect(onEliminado).not.toHaveBeenCalled();
 });
+
+test('sin stock muestra el botón deshabilitado y no deja agregar al carrito', async () => {
+  global.fetch.mockReturnValue(respuestaFalsa(200, { ...PRODUCTO, stock: 0 }));
+  renderDetalle();
+
+  expect(await screen.findByRole('button', { name: 'Sin stock' })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: 'Añadir al Carrito' })).not.toBeInTheDocument();
+});
