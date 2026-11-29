@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import AboutSection from '../components/AboutSection';
+import ProductCarousel from '../components/ProductCarousel';
 
 export default function HomePage() {
   return (
@@ -14,6 +15,7 @@ export default function HomePage() {
         </div>
       </section>
       <AboutSection />
+      <ProductCarousel />
     </>
   );
 }

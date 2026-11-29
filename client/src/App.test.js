@@ -1,6 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import App from './App';
 
+// El inicio pide los productos para el carrusel: se simula la API
+beforeEach(() => {
+  global.fetch = jest.fn(() =>
+    Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve([]) })
+  );
+});
+
 test('muestra el inicio con el acceso al catálogo', () => {
   render(<App />);
   expect(screen.getByRole('heading', { name: /mueblería hermanos jota/i })).toBeInTheDocument();

@@ -5,7 +5,7 @@ const PRODUCTOS = [
         categoria: "Mesas",
         imagen: "/img/mesa-comedor-pampa.png",
         alt: "Mesa de comedor de madera maciza",
-        precio: 420000,
+        precio: 230000,
         destacado: true,
         descripcionCorta: "Mesa amplia para 6 personas, ideal para reuniones familiares.",
         descripcionLarga:
