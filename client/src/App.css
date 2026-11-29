@@ -806,20 +806,10 @@ button.boton-volver {
 /* Checkout */
 .resumen-carrito .precio { margin-right: auto; }
 
-.boton:disabled {
+.boton-principal:disabled,
+.boton-secundario:disabled {
     opacity: .6;
     cursor: wait;
-}
-
-.boton-secundario {
-    background: var(--blanco);
-    color: var(--marron);
-    box-shadow: inset 0 0 0 2px var(--marron);
-}
-
-.boton-secundario:hover,
-.boton-secundario:focus {
-    color: var(--blanco);
 }
 
 .aviso-login {
@@ -889,4 +879,44 @@ button.boton-volver {
 .tarjeta-pedido .precio {
     margin: 0;
     text-align: right;
+}
+
+/* Estilos para los botones del resumen del carrito */
+.botones-carrito {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.boton-principal {
+  background-color: var(--naranja, #e67e22);
+  color: white;
+  border: none;
+  padding: 0.8rem 1.5rem;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.boton-principal:hover {
+  background-color: #d35400;
+}
+
+.boton-secundario {
+  background-color: transparent;
+  color: #e74c3c;
+  border: 1px solid #e74c3c;
+  padding: 0.8rem 1.5rem;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.boton-secundario:hover {
+  background-color: #e74c3c;
+  color: white;
 }

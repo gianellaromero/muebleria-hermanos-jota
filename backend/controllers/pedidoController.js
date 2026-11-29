@@ -1,8 +1,11 @@
 const mongoose = require("mongoose");
 const Pedido = require("../models/Pedido");
 const Product = require("../models/Product");
+const { descontarStock } = require("../services/productService");
 
 const crearPedido = async (req, res, next) => {
+  let session;
+
   try {
     const { productos } = req.body;
 
@@ -31,13 +34,28 @@ const crearPedido = async (req, res, next) => {
       });
     }
 
+    session = await mongoose.startSession();
+    session.startTransaction();
+
     const idsProductos = productos.map((item) => item.producto);
-    const productosDB = await Product.find({ _id: { $in: idsProductos } });
+
+    const productosDB = await Product.find({
+      _id: { $in: idsProductos },
+    }).session(session);
 
     if (productosDB.length !== new Set(idsProductos.map(String)).size) {
-      return res.status(404).json({
-        mensaje: "Uno o más productos no existen",
-      });
+      const error = new Error("Uno o más productos no existen");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    // Descontar el stock mediante el servicio
+    for (const item of productos) {
+      await descontarStock(
+        item.producto,
+        item.cantidad,
+        session
+      );
     }
 
     const productosCalculados = productos.map((item) => {
@@ -61,37 +79,49 @@ const crearPedido = async (req, res, next) => {
       0
     );
 
-    const pedido = await Pedido.create({
+    const pedido = new Pedido({
       usuario: req.user._id,
       productos: productosCalculados,
       total,
     });
 
-    return res.status(201).json(pedido);
-  } catch (error) {
-    next(error);
-  }
-};
+    await pedido.save({ session });
 
-const misPedidos = async (req, res, next) => {
-  try {
-    if (!req.user?._id) {
-      return res.status(401).json({
-        mensaje: "Debes iniciar sesión para ver tus pedidos",
-      });
+    await session.commitTransaction();
+
+    return res.status(201).json(pedido);
+
+  } catch (error) {
+    if (session?.inTransaction()) {
+      await session.abortTransaction();
     }
 
-    const pedidos = await Pedido.find({ usuario: req.user._id })
-      .populate("productos.producto")
-      .sort({ createdAt: -1 });
-
-    return res.json(pedidos);
-  } catch (error) {
     next(error);
+
+  } finally {
+    if (session) {
+      await session.endSession();
+    }
   }
 };
+  const misPedidos = async (req, res, next) => {
+    try {
+      if (!req.user?._id) {
+        return res.status(401).json({
+          mensaje: "Debes iniciar sesión para ver tus pedidos",
+        });
+      }
 
-module.exports = {
-  crearPedido,
-  misPedidos,
-};
+      const pedidos = await Pedido.find({ usuario: req.user._id })
+        .populate("productos.producto")
+        .sort({ createdAt: -1 });
+
+      return res.json(pedidos);
+    } catch (error) {
+      next(error);
+    }
+  };
+  module.exports = {
+    crearPedido,
+    misPedidos,
+  };

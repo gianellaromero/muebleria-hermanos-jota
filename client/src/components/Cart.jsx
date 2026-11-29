@@ -67,17 +67,19 @@ export default function Cart({
 
           <div className="resumen-carrito">
             <p className="precio"><strong>Total:</strong> {formatPrice(total)}</p>
-            <button
-              type="button"
-              className="boton boton-secundario"
-              disabled={enviando}
-              onClick={() => window.confirm('¿Querés vaciar el carrito?') && onVaciar()}
-            >
-              Vaciar carrito
-            </button>
-            <button type="button" className="boton" disabled={enviando} onClick={onFinalizarCompra}>
-              {enviando ? 'Procesando pedido...' : 'Finalizar compra'}
-            </button>
+            <div className="botones-carrito">
+              <button
+                type="button"
+                className="boton-secundario"
+                disabled={enviando}
+                onClick={() => window.confirm('¿Querés vaciar el carrito?') && onVaciar()}
+              >
+                Vaciar carrito
+              </button>
+              <button type="button" className="boton-principal" disabled={enviando} onClick={onFinalizarCompra}>
+                {enviando ? 'Procesando pedido...' : 'Finalizar compra'}
+              </button>
+            </div>
             {necesitaLogin && (
               <p className="aviso-login">Para finalizar la compra vas a tener que iniciar sesión.</p>
             )}
