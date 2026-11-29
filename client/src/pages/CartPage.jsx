@@ -1,74 +1,60 @@
-import { useContext } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Cart from '../components/Cart';
-import { CartContext } from '../context/CartContext';
-import { AuthContext } from '../context/AuthContext';
+import { useAuth } from '../context/AuthContext';
+import { crearPedido } from '../services/pedidos';
 
-const API_URL = "http://localhost:3001/api";
-
-export default function CartPage() {
+// El estado del carrito vive en App (lo usan el Navbar y varias páginas)
+export default function CartPage({ items, onSumar, onRestar, onQuitar, onVaciar }) {
   const navigate = useNavigate();
-  
-  // 1. Obtenemos el carrito y las funciones del contexto global
-  const { carrito, agregarAlCarrito, restarDelCarrito, quitarDelCarrito, vaciarCarrito } = useContext(CartContext);
-  
-  // 2. Obtenemos el estado de autenticación y el token
-  const { estaAutenticado, token } = useContext(AuthContext);
+  const { estaAutenticado, token, logout } = useAuth();
+  const [enviando, setEnviando] = useState(false);
+  const [errorCompra, setErrorCompra] = useState('');
 
-  // 3. Función para enviar el pedido al backend
+  // Después del login, Login vuelve a la página guardada en "desde"
+  function irAlLogin() {
+    navigate('/login', { state: { desde: '/carrito' } });
+  }
+
   async function finalizarCompra() {
     if (!estaAutenticado) {
-      alert("Debés iniciar sesión para finalizar la compra");
-      navigate("/login");
+      irAlLogin();
       return;
     }
 
-    if (carrito.length === 0) {
-      alert("El carrito está vacío");
-      return;
-    }
+    setEnviando(true);
+    setErrorCompra('');
 
     try {
-      // Armamos el formato que espera el backend (usando 'id' o '_id' según cómo venga tu producto)
-      const productosPedido = carrito.map((item) => ({
-        producto: item.id || item._id, 
-        cantidad: item.cantidad,
-      }));
-
-      const response = await fetch(`${API_URL}/pedidos`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`, // Enviamos el JWT
-        },
-        body: JSON.stringify({ productos: productosPedido }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.mensaje || "No se pudo crear el pedido");
+      const pedido = await crearPedido(items, token);
+      // El carrito se vacía solo si el pedido se creó bien
+      onVaciar();
+      navigate('/mis-pedidos', { state: { pedidoCreado: pedido._id } });
+    } catch (error) {
+      if (error.status === 401) {
+        // El token venció o ya no es válido: hay que volver a iniciar sesión
+        logout();
+        irAlLogin();
+        return;
       }
-
-      // Si todo salió bien:
-      alert("¡Compra realizada con éxito! 🎉");
-      vaciarCarrito(); // Limpiamos el carrito global
-      navigate("/");   // Volvemos al inicio
-    } catch (err) {
-      alert(err.message);
+      setErrorCompra(error.message);
+      setEnviando(false);
     }
   }
 
   return (
     <section className="seccion-productos">
       <Cart
-        items={carrito}
-        onSumar={agregarAlCarrito}
-        onRestar={restarDelCarrito}
-        onQuitar={quitarDelCarrito}
-        onVaciar={vaciarCarrito}
+        items={items}
+        onSumar={onSumar}
+        onRestar={onRestar}
+        onQuitar={onQuitar}
+        onVaciar={onVaciar}
         onSeguirComprando={() => navigate('/productos')}
-        onFinalizarCompra={finalizarCompra} 
+        onFinalizarCompra={finalizarCompra}
+        enviando={enviando}
+        errorCompra={errorCompra}
+        necesitaLogin={!estaAutenticado}
       />
     </section>
   );

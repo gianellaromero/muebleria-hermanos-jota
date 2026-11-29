@@ -803,6 +803,83 @@ button.boton-volver {
   background: #e74c3c;
   color: white;
 }
+/* Checkout */
+.resumen-carrito .precio { margin-right: auto; }
+
+.boton-principal:disabled,
+.boton-secundario:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.aviso-login {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--gris);
+    font: .95rem Arial, sans-serif;
+    text-align: right;
+}
+
+/* Mis pedidos */
+.lista-pedidos {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    max-width: 800px;
+}
+
+.tarjeta-pedido {
+    padding: 1.25rem 1.5rem;
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+}
+
+.encabezado-pedido {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .75rem;
+}
+
+.encabezado-pedido h2 { margin: 0; }
+
+.encabezado-pedido p {
+    margin: .25rem 0 0;
+    color: var(--gris);
+    font-family: Arial, sans-serif;
+}
+
+.estado-pedido {
+    padding: .3rem .75rem;
+    border-radius: 999px;
+    background: #f3e7dc;
+    color: var(--marron);
+    font: bold .85rem Arial, sans-serif;
+}
+
+.estado-entregado { background: #e1f1df; color: #245b2a; }
+.estado-cancelado { background: #fbe4e0; color: #8a2f22; }
+
+.items-pedido {
+    margin: 1rem 0;
+    padding: 0;
+    list-style: none;
+    font-family: Arial, sans-serif;
+}
+
+.items-pedido li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .5rem 0;
+    border-bottom: 1px solid var(--borde);
+}
+
+.tarjeta-pedido .precio {
+    margin: 0;
+    text-align: right;
+}
 
 /* Estilos para los botones del resumen del carrito */
 .botones-carrito {

@@ -10,8 +10,9 @@ import { createContext, useContext, useState, useEffect } from 'react';
 //   login / logout   -> iniciar y cerrar sesion
 export const AuthContext = createContext(null);
 
-// URL del backend (ajustar el puerto si el de ustedes es otro)
-const API_URL = "http://localhost:3001/api";
+// URL del backend: sale de client/.env (REACT_APP_API_URL), igual que en services/productos.js,
+// así en el deploy apunta a Render y en local a localhost
+const API_URL = `${process.env.REACT_APP_API_URL || "http://localhost:3001"}/api`;
 
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);

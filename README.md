@@ -13,7 +13,7 @@
 ![Express](https://img.shields.io/badge/Express-5.2-000000?logo=express&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_9-47A248?logo=mongodb&logoColor=white)
 
-**Proyecto académico desarrollado durante los Sprints 3 a 6.**
+**Proyecto académico desarrollado durante los Sprints 3 a 8.**
 
 </div>
 
@@ -35,7 +35,7 @@
 
 **Mueblería Hermanos Jota** es una aplicación web de e-commerce desarrollada con una arquitectura separada entre **frontend** y **backend**.
 
-El sistema permite consultar un catálogo de muebles, ver el detalle de cada producto, gestionar un carrito de compras y administrar los productos (crear, editar y eliminar). La interfaz está hecha con **React** y **React Router**; el backend usa **Node.js + Express** y guarda los productos en **MongoDB Atlas** mediante **Mongoose**.
+El sistema permite consultar un catálogo de muebles, ver el detalle de cada producto, gestionar un carrito de compras y administrar los productos (crear, editar y eliminar). Los usuarios pueden registrarse, iniciar sesión, finalizar la compra y ver el historial de sus pedidos. La interfaz está hecha con **React** y **React Router**; el backend usa **Node.js + Express**, guarda los datos en **MongoDB Atlas** mediante **Mongoose** y protege las rutas privadas con **JWT**.
 
 ---
 
@@ -59,6 +59,10 @@ El sistema permite consultar un catálogo de muebles, ver el detalle de cada pro
 - ✏️ Edición de productos con los datos actuales precargados
 - 🗑️ Eliminación de productos con confirmación
 - 🛒 Carrito de compras: agregar, modificar cantidades, quitar y vaciar
+- 🔐 Registro e inicio de sesión con JWT (la sesión se mantiene al recargar)
+- 🚪 Rutas privadas (`/perfil`, `/mis-pedidos`) que redirigen a `/login` sin sesión
+- 💳 Finalizar compra: crea el pedido en la API y vacía el carrito solo si salió bien
+- 📦 Historial de pedidos del usuario
 - 🧭 Navegación con React Router y página 404
 - ⚠️ Estados de carga y mensajes de error en español
 - 🔗 Integración entre frontend y backend con URL de la API centralizada
@@ -83,6 +87,8 @@ El sistema permite consultar un catálogo de muebles, ver el detalle de cada pro
 - **MongoDB Atlas + Mongoose**
 - **CORS**
 - **dotenv**
+- **bcrypt** (contraseñas hasheadas)
+- **jsonwebtoken** (JWT)
 - API REST
 
 ---
@@ -162,6 +168,8 @@ Cada carpeta tiene un `.env.example`. Hay que copiarlo como `.env` y completar l
 | `PORT` | Puerto de la API | `3001` |
 | `MONGODB_URI` | Cadena de conexión de MongoDB Atlas (se copia desde Atlas → Connect → Drivers) | `mongodb+srv://<usuario>:<contraseña>@<cluster>/muebleriaJota` |
 | `FRONTEND_URL` | Frontends habilitados por CORS (separados por coma) | `http://localhost:3000` |
+| `JWT_SECRET` | Clave para firmar los tokens de login. Larga, secreta y distinta en producción | Generarla con `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
+| `JWT_EXPIRES_IN` | Duración de la sesión (opcional) | `7d` |
 
 **`client/.env`**
 
@@ -181,9 +189,11 @@ En el deploy, las mismas variables se cargan en el panel de cada plataforma (no 
 | Render (backend) | Environment → Environment Variables | `MONGODB_URI` | La cadena de conexión de Atlas |
 | | | `FRONTEND_URL` | `https://muebleria-hermanos-jota-sigma.vercel.app` |
 | | | `NODE_VERSION` | `22` |
+| | | `JWT_SECRET` | Una clave larga y aleatoria (Render la puede generar con **Generate**) |
 | Vercel (frontend) | Settings → Environment Variables | `REACT_APP_API_URL` | `https://muebleria-hermanos-jota-api-amz5.onrender.com` |
 
 - En Render no hace falta `PORT`: la plataforma asigna el puerto sola.
+- Sin `JWT_SECRET` el registro y el login responden error 500. Si se cambia, las sesiones abiertas dejan de valer y hay que volver a iniciar sesión.
 - En Atlas, **Network Access** tiene que permitir `0.0.0.0/0`, porque Render no tiene una IP fija.
 - Configuración de cada servicio: Render usa Root Directory `backend`, `npm install` y `npm start` (ver `render.yaml`); Vercel usa Root Directory `client` y el preset Create React App (`client/vercel.json` evita el 404 al recargar las rutas).
 - Si se cambia `REACT_APP_API_URL` en Vercel, hay que hacer **Redeploy**, porque React la incluye al compilar.
@@ -246,6 +256,27 @@ Base: `/api/productos`
 | `404` | El producto no existe, o la ruta no existe |
 | `500` | Error interno del servidor |
 
+### Autenticación y pedidos
+
+| Método | Ruta | Descripción | Requiere token | Respuesta OK |
+|---|---|---|---|---|
+| `POST` | `/api/auth/registro` | Crea un usuario (`nombre`, `email`, `password` de 8 caracteres o más) | | `201` |
+| `POST` | `/api/auth/login` | Devuelve `{ token, usuario: { id, nombre, email } }` | | `200` |
+| `POST` | `/api/pedidos` | Crea un pedido del usuario logueado | ✅ | `201` |
+| `GET` | `/api/pedidos/mis-pedidos` | Lista los pedidos del usuario logueado (del más nuevo al más viejo) | ✅ | `200` |
+
+Las rutas con token se llaman con el encabezado `Authorization: Bearer <token>`. Sin token, o con un token inválido o vencido, responden `401`. Estas rutas devuelven los errores como `{ "mensaje": "..." }`; el frontend lee los dos formatos.
+
+Body de `POST /api/pedidos` (el backend toma nombre y precio de la base de datos y calcula subtotales y total):
+
+```json
+{
+  "productos": [
+    { "producto": "<id del producto>", "cantidad": 2 }
+  ]
+}
+```
+
 ### Modelo `Product`
 
 | Campo | Tipo | Obligatorio | Valor por defecto |
@@ -281,7 +312,11 @@ Ejemplo de body para `POST` o `PUT`:
 | `/` | Inicio |
 | `/productos` | Catálogo |
 | `/productos/:id` | Detalle del producto (con botones Editar y Eliminar) |
-| `/carrito` | Carrito de compras |
+| `/carrito` | Carrito de compras y botón Finalizar compra |
+| `/login` | Inicio de sesión |
+| `/registro` | Registro de usuario |
+| `/perfil` | Datos del usuario (privada) |
+| `/mis-pedidos` | Historial de pedidos (privada) |
 | `/contacto` | Formulario de contacto |
 | `/admin/crear-producto` | Alta de producto |
 | `/admin/editar-producto/:id` | Edición de producto |
@@ -294,7 +329,9 @@ Ejemplo de body para `POST` o `PUT`:
 - **Separación frontend / backend:** cada aplicación tiene sus dependencias y su `.env`, lo que permite desplegarlas por separado.
 - **Controllers y errores centralizados:** las rutas solo indican qué función atiende cada pedido; los errores se pasan con `next()` a un único `errorHandler` que responde siempre con el mismo formato.
 - **Un solo nombre para cada campo:** el modelo de Mongoose es la referencia. El frontend usa los mismos campos (`id`, `descripcion`, `imagenUrl`, `categoria`) en todos los componentes.
-- **URL de la API centralizada:** todas las llamadas pasan por `client/src/services/productos.js`, que lee `REACT_APP_API_URL`. Para el deploy solo hay que cambiar esa variable.
+- **URL de la API centralizada:** todas las llamadas leen `REACT_APP_API_URL` (`client/src/services/api.js` y `AuthContext`). Para el deploy solo hay que cambiar esa variable.
+- **Sesión en un contexto:** `AuthContext` guarda el usuario y el token (también en `localStorage`, para no perder la sesión al recargar). `ProtectedRoute` espera a que se recupere la sesión antes de decidir si redirige a `/login`, y después del login se vuelve a la página que se quería ver.
+- **Pedidos seguros:** el frontend solo manda id y cantidad de cada producto; el precio y el total los calcula el backend. El carrito se vacía únicamente si el pedido se creó bien, y si el token venció se cierra la sesión y se pide volver a entrar.
 - **Formulario reutilizable:** `ProductForm` se usa tanto para crear como para editar.
 - **Catálogo siempre actualizado:** la lista se vuelve a pedir cada vez que se entra a `/productos`, así se ven los cambios de crear, editar o eliminar.
 - **CORS:** solo se aceptan pedidos de los orígenes listados en `FRONTEND_URL`.
@@ -322,6 +359,8 @@ Ejemplo de body para `POST` o `PUT`:
 | Sprint 5 | MongoDB, React Router y alta de productos | ✅ Completado |
 | Sprint 6 | CRUD completo desde React | ✅ Completado |
 | Sprint 6 | Deploy (Render + Vercel) | ✅ Completado |
+| Sprint 7 | Registro, login y rutas protegidas | 🚧 En curso |
+| Sprint 8 | Checkout, historial de pedidos y deploy final | 🚧 En curso |
 
 ---
 
